@@ -186,3 +186,13 @@ The previously confirmed phone build (GitHub Actions build #18, artifact `142452
 - Compare the new APK signing certificate against the previous installed APK before asking the user to install over the existing app. The current workflow generates Android files fresh on each CI run and does not configure a stable release keystore, so do not assume update-compatible signing.
 - Device tests remain necessary for Devanagari preference persistence, queue/retry recovery, rapid submissions, saved-history restoration, and real response-time samples.
 - Backend telemetry only becomes available in production Cloudflare logs after an approved deployment. Do not deploy automatically.
+
+## Request-size contract audit — 29 Nov 2026
+
+- Verified Update 33 working branch head: `413c92e11329cd37c669695c41cef371dc94894e`; requested base `9c358ce9bdee255dd2e8d25e080cc1d35a195f7c` is an ancestor (29 commits ahead, 0 behind).
+- Verified pre-change recovery checkpoint: `backup/before-message-limit-contract-audit-20261129-1049`, pointing to the exact working commit above.
+- Backend contract: `backend/worker.js` rejects a current user message longer than 6,000 JavaScript characters with HTTP 400. It also accepts at most the latest 12 history entries and truncates each history item to 4,000 characters.
+- Android client review: the chat composer/send path currently has no matching 6,000-character validation or explicit maximum-length UI. It can therefore persist a longer message locally and enqueue it, only for the Worker to reject it. This is a verified client/server contract mismatch; it does not establish that the client has a 20,000-character cap.
+- No limit was changed in this audit. Choosing a new supported message size (for example 6,000, 20,000, or a separately designed long-prompt flow) changes the product/API contract and needs Project Owner direction. Until then, preserve the existing backend limit and avoid claiming larger prompt support.
+- Automated baseline evidence for the preceding code state: GitHub Actions Build #111 completed `success` on commit `413c92e11329cd37c669695c41cef371dc94894e`; workflow file includes Worker syntax check, Flutter analyze, Flutter tests, and release APK build/upload. This run did not include the documentation-only audit addition.
+- No code, backend behavior, secret, deployment, PR, or production setting was changed by this audit entry.
