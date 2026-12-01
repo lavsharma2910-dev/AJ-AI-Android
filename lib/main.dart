@@ -55,464 +55,485 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  String assistantName = 'AJ AI';
   int selectedTab = 0;
 
-  void preview(String name) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$name अभी निर्माण के चरण में है।'),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: card,
-      ),
-    );
+  @override
+  void initState() {
+    super.initState();
+    _loadAssistantName();
   }
 
-  void openChat() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ChatScreen()),
+  Future<void> _loadAssistantName() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('aj_assistant_display_name');
+    if (mounted && saved != null && saved.trim().isNotEmpty) {
+      setState(() => assistantName = saved.trim());
+    }
+  }
+
+  Future<void> _saveAssistantName(String value) async {
+    final clean = value.trim().isEmpty ? 'AJ AI' : value.trim();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('aj_assistant_display_name', clean);
+    if (mounted) setState(() => assistantName = clean);
+  }
+
+  void _openChat() {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen()));
+  }
+
+  void _openSettings() {
+    Navigator.push(context, MaterialPageRoute(
+      builder: (_) => AssistantSettingsScreen(
+        currentName: assistantName,
+        onSaveName: _saveAssistantName,
+      ),
+    ));
+  }
+
+  void _openFeedback() {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const FeedbackScreen()));
+  }
+
+  Future<void> _confirmExit() async {
+    final exit = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF151B35),
+        title: const Text('ऐप से बाहर निकलें?'),
+        content: const Text(
+          'इस बिल्ड में अलग अकाउंट लॉगिन/लॉगआउट सिस्टम उपलब्ध नहीं है। '
+          'अभी आप ऐप बंद कर सकते हैं; आपकी सेव की गई चैट हिस्ट्री नहीं मिटेगी।',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('रद्द करें'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('ऐप बंद करें'),
+          ),
+        ],
+      ),
     );
+    if (exit == true) {
+      await SystemNavigator.pop();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF17132E), bg, Color(0xFF101B32)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+      backgroundColor: const Color(0xFF070B1B),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 15, 18, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const _AjBrandMark(),
+                  const SizedBox(width: 11),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('AJ SOFTWARE LABS', style: TextStyle(
+                          color: Color(0xFF8DA9D9), fontSize: 10,
+                          letterSpacing: 2, fontWeight: FontWeight.w700)),
+                        SizedBox(height: 4),
+                        Text('Build. Innovate. Automate.', style: TextStyle(
+                          color: Color(0xFFB9C9E8), fontSize: 11)),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Settings',
+                    onPressed: _openSettings,
+                    icon: const Icon(Icons.tune_rounded, color: Color(0xFFB7DFFF)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 27),
+              Center(
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0E2840),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: const Color(0xFF27C8FF).withOpacity(.45)),
+                      ),
+                      child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.circle, size: 7, color: Color(0xFF57E6B1)),
+                        SizedBox(width: 8),
+                        Text('PERSONAL AI COMPANION', style: TextStyle(
+                          color: Color(0xFFBCEEFF), fontSize: 9,
+                          letterSpacing: 1.4, fontWeight: FontWeight.bold)),
+                      ]),
+                    ),
+                    const SizedBox(height: 23),
+                    const _HolographicAjCore(size: 174),
+                    const SizedBox(height: 17),
+                    Text(assistantName, style: const TextStyle(
+                      fontSize: 29, fontWeight: FontWeight.w800,
+                      letterSpacing: 2, color: Color(0xFFEAF7FF))),
+                    const SizedBox(height: 6),
+                    const Text('आपका AI साथी', style: TextStyle(
+                      color: Color(0xFF9DB9DF), fontSize: 14)),
+                    const SizedBox(height: 19),
+                    const Text('नमस्ते! मैं AJ हूँ', textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold,
+                        color: Color(0xFFF1F6FF))),
+                    const SizedBox(height: 7),
+                    const Text('आज आप क्या करना चाहेंगे?',
+                      style: TextStyle(color: Color(0xFF9FB2D4), fontSize: 14)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 27),
+              _SectionHeading(title: 'शुरू करें', subtitle: 'अपने AI साथी से सीधे बातचीत करें'),
+              const SizedBox(height: 13),
+              _NeonActionCard(
+                icon: Icons.forum_rounded,
+                title: 'AI Chat',
+                subtitle: 'हिंदी या English में बातचीत शुरू करें',
+                accent: const Color(0xFF28C8FF),
+                onTap: _openChat,
+              ),
+              const SizedBox(height: 12),
+              const _FeatureStatusCard(
+                icon: Icons.graphic_eq_rounded,
+                title: 'Voice Assistant',
+                subtitle: 'Voice सुविधा अभी इस build में चालू नहीं है',
+                accent: Color(0xFFAA8BFF),
+              ),
+              const SizedBox(height: 25),
+              _SectionHeading(title: 'AI Hub', subtitle: 'आगे आने वाले मॉड्यूल — स्थिति साफ़ दिखाई गई है'),
+              const SizedBox(height: 13),
+              const GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                crossAxisSpacing: 11,
+                mainAxisSpacing: 11,
+                childAspectRatio: 1.42,
+                children: [
+                  _FeatureStatusCard(icon: Icons.travel_explore_rounded,
+                    title: 'Web Research', subtitle: 'अभी सक्रिय नहीं', accent: Color(0xFF32D6D0)),
+                  _FeatureStatusCard(icon: Icons.code_rounded,
+                    title: 'Code Studio', subtitle: 'अभी सक्रिय नहीं', accent: Color(0xFF9A8BFF)),
+                  _FeatureStatusCard(icon: Icons.folder_open_rounded,
+                    title: 'File Assistant', subtitle: 'अभी सक्रिय नहीं', accent: Color(0xFFFFB86B)),
+                  _FeatureStatusCard(icon: Icons.psychology_alt_rounded,
+                    title: 'Memory Hub', subtitle: 'अभी सक्रिय नहीं', accent: Color(0xFFFF7DB8)),
+                ],
+              ),
+              const SizedBox(height: 23),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF101A32),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFF315A88).withOpacity(.6)),
+                ),
+                child: const Row(children: [
+                  Icon(Icons.shield_moon_outlined, color: Color(0xFF63D9FF), size: 25),
+                  SizedBox(width: 12),
+                  Expanded(child: Text(
+                    'सुरक्षा और पारदर्शिता: जो सुविधा अभी तैयार नहीं है, उसे सक्रिय बताकर नहीं दिखाया जाएगा।',
+                    style: TextStyle(color: Color(0xFFB8CBE7), fontSize: 11, height: 1.45))),
+                ]),
+              ),
+              const SizedBox(height: 22),
+              const Center(child: Text('MADE IN INDIA  🇮🇳',
+                style: TextStyle(color: Color(0xFF6DCFFF), fontSize: 10,
+                  letterSpacing: 2, fontWeight: FontWeight.bold))),
+            ],
           ),
+        ),
+      ),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF0B1227),
+          border: Border(top: BorderSide(color: Color(0xFF1B3B60))),
         ),
         child: SafeArea(
-          child: selectedTab == 0
-              ? buildHome()
-              : buildOtherPage(),
-        ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: const Color(0xFF111326),
-        indicatorColor: purple.withOpacity(0.22),
-        selectedIndex: selectedTab,
-        onDestinationSelected: (index) {
-          if (index == 1) {
-            openChat();
-          } else {
-            setState(() => selectedTab = index);
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline),
-            selectedIcon: Icon(Icons.chat_bubble),
-            label: 'Chat',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.face_retouching_natural),
-            label: 'Avatar',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Profile',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildHome() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 15, 20, 25),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                height: 46,
-                width: 46,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  gradient: const LinearGradient(
-                    colors: [purple, pink],
-                  ),
-                ),
-                child: const Icon(
-                  Icons.auto_awesome,
-                  color: Colors.white,
-                  size: 27,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'AJ SOFTWARE LABS',
-                      style: TextStyle(
-                        color: muted,
-                        fontSize: 10,
-                        letterSpacing: 2,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      'AJ AI Companion',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: () => preview('Notifications'),
-                icon: const Icon(Icons.notifications_none_rounded),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 27),
-
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF38265F),
-                  Color(0xFF20274F),
-                  Color(0xFF171B35),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              border: Border.all(
-                color: purple.withOpacity(0.4),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: purple.withOpacity(0.16),
-                  blurRadius: 28,
-                ),
-              ],
-            ),
-            child: Column(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 13,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.circle, size: 8, color: Color(0xFF62E6AE)),
-                      SizedBox(width: 7),
-                      Text(
-                        'YOUR AI COMPANION',
-                        style: TextStyle(
-                          fontSize: 10,
-                          letterSpacing: 1.3,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-
-                Container(
-                  height: 155,
-                  width: 155,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [purple, pink, Color(0xFF5948C9)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: pink.withOpacity(0.3),
-                        blurRadius: 35,
-                        spreadRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: Container(
-                    margin: const EdgeInsets.all(5),
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xFF211B42),
-                    ),
-                    child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 92,
-                        height: 92,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFF9CD8FF).withOpacity(0.8), width: 1.5),
-                          boxShadow: [
-                            BoxShadow(color: const Color(0xFF36B9FF).withOpacity(0.28), blurRadius: 22, spreadRadius: 5),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.all_inclusive_rounded, size: 76, color: Color(0xFFE6F5FF)),
-                      const Positioned(top: 24, right: 24, child: Icon(Icons.auto_awesome, size: 17, color: Colors.white)),
-                    ],
-                  ),
-                  ),
-                ),
-
-                const SizedBox(height: 17),
-                const Text(
-                  'AJ',
-                  style: TextStyle(
-                    fontSize: 36,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 3,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                const Text(
-                  'Your Personal AI Companion',
-                  style: TextStyle(color: Color(0xFFD5C8F4)),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'नमस्ते! मैं AJ हूँ 💜',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'आज आप क्या करना चाहेंगे?',
-                  style: TextStyle(
-                    color: Color(0xFFD0CDE2),
-                    fontSize: 15,
-                  ),
-                ),
+                _BottomNavItem(icon: Icons.home_rounded, label: 'Home',
+                  selected: selectedTab == 0, onTap: () => setState(() => selectedTab = 0)),
+                _BottomNavItem(icon: Icons.logout_rounded, label: 'Logout',
+                  selected: false, onTap: _confirmExit),
+                _BottomNavItem(icon: Icons.settings_rounded, label: 'Settings',
+                  selected: false, onTap: _openSettings),
+                _BottomNavItem(icon: Icons.feedback_outlined, label: 'Feedback',
+                  selected: false, onTap: _openFeedback),
               ],
             ),
           ),
-
-          const SizedBox(height: 26),
-
-          const Text(
-            'आपकी AJ से मुलाकात',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 13),
-
-          Row(
-            children: [
-              Expanded(
-                child: FeatureCard(
-                  icon: Icons.chat_bubble_rounded,
-                  title: 'AI Chat',
-                  subtitle: 'बातचीत शुरू करें',
-                  colors: const [
-                    Color(0xFF8055D9),
-                    Color(0xFF5037A2),
-                  ],
-                  onTap: openChat,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FeatureCard(
-                  icon: Icons.mic_rounded,
-                  title: 'Voice Chat',
-                  subtitle: 'Coming Soon',
-                  colors: const [
-                    Color(0xFFD16DBD),
-                    Color(0xFF8A438E),
-                  ],
-                  onTap: () => preview('Voice Chat'),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 27),
-
-          const Text(
-            'Explore AJ',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 5),
-          const Text(
-            'आपके लिए खास सुविधाएँ',
-            style: TextStyle(color: muted, fontSize: 13),
-          ),
-          const SizedBox(height: 14),
-
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.65,
-            children: [
-              SmallFeature(
-                icon: Icons.code_rounded,
-                title: 'Code Studio',
-                subtitle: 'Coding assistant',
-                onTap: () => preview('Code Studio'),
-              ),
-              SmallFeature(
-                icon: Icons.travel_explore_rounded,
-                title: 'Web Search',
-                subtitle: 'Explore information',
-                onTap: () => preview('Web Search'),
-              ),
-              SmallFeature(
-                icon: Icons.folder_open_rounded,
-                title: 'My Files',
-                subtitle: 'File assistant',
-                onTap: () => preview('My Files'),
-              ),
-              SmallFeature(
-                icon: Icons.psychology_alt_rounded,
-                title: 'Memory',
-                subtitle: 'Personal memory',
-                onTap: () => preview('Memory'),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 22),
-
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: card,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.07),
-              ),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.auto_awesome, color: pink, size: 27),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'AJ AI is evolving',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'कुछ सुविधाएँ अभी निर्माण के चरण में हैं।',
-                        style: TextStyle(color: muted, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 17),
-          const Center(
-            child: Column(
-              children: [
-                Text(
-                  'MADE IN INDIA 🇮🇳',
-                  style: TextStyle(
-                    color: pink,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
-                  ),
-                ),
-                SizedBox(height: 7),
-                Text(
-                  'Future Technology with New India',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 11,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'BUILD • INNOVATE • AUTOMATE',
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 10,
-                    letterSpacing: 2,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildOtherPage() {
-    final isAvatar = selectedTab == 2;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(30),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isAvatar ? Icons.face_rounded : Icons.person_rounded,
-              size: 75,
-              color: purple,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              isAvatar ? 'AJ Avatar' : 'My Profile',
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'यह सेक्शन अगले विकास चरण में उपलब्ध होगा।',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: muted),
-            ),
-            const SizedBox(height: 20),
-            OutlinedButton(
-              onPressed: () => setState(() => selectedTab = 0),
-              child: const Text('Back to Home'),
-            ),
-          ],
         ),
       ),
     );
   }
+}
+
+class _AjBrandMark extends StatelessWidget {
+  const _AjBrandMark();
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 43, height: 43,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(13),
+      gradient: const LinearGradient(colors: [Color(0xFF24CFFF), Color(0xFF765BFF)]),
+      boxShadow: [BoxShadow(color: const Color(0xFF24CFFF).withOpacity(.22), blurRadius: 17)],
+    ),
+    child: const Icon(Icons.all_inclusive_rounded, color: Colors.white, size: 28),
+  );
+}
+
+class _HolographicAjCore extends StatelessWidget {
+  final double size;
+  const _HolographicAjCore({required this.size});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size, height: size,
+    child: Stack(alignment: Alignment.center, children: [
+      Container(width: size, height: size, decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFF28D6FF).withOpacity(.7), width: 1.4),
+        boxShadow: [BoxShadow(color: const Color(0xFF287BFF).withOpacity(.35), blurRadius: 35, spreadRadius: 5)],
+      )),
+      Transform.rotate(angle: .55, child: Container(width: size*.86, height: size*.43,
+        decoration: BoxDecoration(border: Border.all(color: const Color(0xFF9C72FF), width: 2),
+          borderRadius: BorderRadius.circular(100)))),
+      Transform.rotate(angle: -.55, child: Container(width: size*.86, height: size*.43,
+        decoration: BoxDecoration(border: Border.all(color: const Color(0xFF35E1FF).withOpacity(.9), width: 1.5),
+          borderRadius: BorderRadius.circular(100)))),
+      Container(width: size*.55, height: size*.55, decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const RadialGradient(colors: [Color(0xFFD7FBFF), Color(0xFF328BFF), Color(0xFF29145D)]),
+        boxShadow: [BoxShadow(color: const Color(0xFF36D8FF).withOpacity(.65), blurRadius: 25)],
+      )),
+      Icon(Icons.all_inclusive_rounded, color: Colors.white, size: size*.43),
+      Positioned(top: size*.15, right: size*.19,
+        child: const Icon(Icons.auto_awesome, color: Colors.white, size: 16)),
+    ]),
+  );
+}
+
+class _SectionHeading extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  const _SectionHeading({required this.title, required this.subtitle});
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFFEAF3FF))),
+    const SizedBox(height: 4),
+    Text(subtitle, style: const TextStyle(fontSize: 11, color: Color(0xFF8FA8CE))),
+  ]);
+}
+
+class _NeonActionCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color accent;
+  final VoidCallback onTap;
+  const _NeonActionCard({required this.icon, required this.title, required this.subtitle,
+    required this.accent, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFF101C35),
+    borderRadius: BorderRadius.circular(18),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(18), onTap: onTap,
+      child: Container(padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: accent.withOpacity(.55)),
+          boxShadow: [BoxShadow(color: accent.withOpacity(.08), blurRadius: 20)]),
+        child: Row(children: [
+          Container(width: 48, height: 48, decoration: BoxDecoration(
+            color: accent.withOpacity(.14), borderRadius: BorderRadius.circular(14)),
+            child: Icon(icon, color: accent, size: 26)),
+          const SizedBox(width: 14),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 5),
+            Text(subtitle, style: const TextStyle(fontSize: 11, color: Color(0xFF9CB2D4))),
+          ])),
+          Icon(Icons.arrow_forward_ios_rounded, color: accent, size: 16),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _FeatureStatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color accent;
+  const _FeatureStatusCard({required this.icon, required this.title,
+    required this.subtitle, required this.accent});
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(13),
+    decoration: BoxDecoration(color: const Color(0xFF10182E),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: accent.withOpacity(.28))),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: accent, size: 23),
+      const Spacer(),
+      Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 4),
+      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 9, color: Color(0xFF91A5C5))),
+    ]),
+  );
+}
+
+class _BottomNavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const _BottomNavItem({required this.icon, required this.label,
+    required this.selected, required this.onTap});
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap, borderRadius: BorderRadius.circular(13),
+    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, color: selected ? const Color(0xFF39D8FF) : const Color(0xFF8498B8), size: 21),
+        const SizedBox(height: 3),
+        Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600,
+          color: selected ? const Color(0xFF8DEBFF) : const Color(0xFF8498B8))),
+      ]),
+    ),
+  );
+}
+
+class AssistantSettingsScreen extends StatefulWidget {
+  final String currentName;
+  final Future<void> Function(String) onSaveName;
+  const AssistantSettingsScreen({super.key, required this.currentName, required this.onSaveName});
+  @override
+  State<AssistantSettingsScreen> createState() => _AssistantSettingsScreenState();
+}
+
+class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
+  late final TextEditingController _nameController;
+  bool _saving = false;
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.currentName);
+  }
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      await widget.onSaveName(_nameController.text);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('नाम सेव हो गया।')));
+      }
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('सेव नहीं हो पाया। कृपया दोबारा कोशिश करें।')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xFF080D1E),
+    appBar: AppBar(title: const Text('Settings'), backgroundColor: const Color(0xFF0C1730)),
+    body: ListView(padding: const EdgeInsets.all(20), children: [
+      const Text('Assistant Profile', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      const Text('यह नाम Home स्क्रीन पर दिखाई देगा और इसी डिवाइस में सेव रहेगा।',
+        style: TextStyle(color: Color(0xFF9CB2D4), fontSize: 12)),
+      const SizedBox(height: 16),
+      TextField(controller: _nameController, maxLength: 24,
+        decoration: const InputDecoration(labelText: 'Assistant का नाम', hintText: 'AJ AI',
+          border: OutlineInputBorder(), prefixIcon: Icon(Icons.edit_rounded))),
+      const SizedBox(height: 12),
+      FilledButton.icon(onPressed: _saving ? null : _save,
+        icon: const Icon(Icons.save_rounded),
+        label: Text(_saving ? 'सेव हो रहा है…' : 'नाम सेव करें')),
+      const SizedBox(height: 25),
+      const ListTile(leading: Icon(Icons.lock_outline, color: Color(0xFF48D9FF)),
+        title: Text('Privacy & Security'), subtitle: Text('इस स्क्रीन पर कोई API key या password नहीं मांगा जाता।')),
+      const ListTile(leading: Icon(Icons.info_outline, color: Color(0xFF48D9FF)),
+        title: Text('Build status'), subtitle: Text('यह development build है; सभी AI Hub modules अभी सक्रिय नहीं हैं।')),
+    ]),
+  );
+}
+
+class FeedbackScreen extends StatefulWidget {
+  const FeedbackScreen({super.key});
+  @override
+  State<FeedbackScreen> createState() => _FeedbackScreenState();
+}
+
+class _FeedbackScreenState extends State<FeedbackScreen> {
+  final TextEditingController _feedbackController = TextEditingController();
+  bool _sharing = false;
+  @override
+  void dispose() {
+    _feedbackController.dispose();
+    super.dispose();
+  }
+  Future<void> _shareFeedback() async {
+    final message = _feedbackController.text.trim();
+    if (message.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('पहले अपना सुझाव लिखें।')));
+      return;
+    }
+    setState(() => _sharing = true);
+    try {
+      await Share.share('AJ AI Feedback:\n$message');
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Feedback share नहीं हो पाया।')));
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xFF080D1E),
+    appBar: AppBar(title: const Text('Feedback'), backgroundColor: const Color(0xFF0C1730)),
+    body: ListView(padding: const EdgeInsets.all(20), children: [
+      const Text('आपका सुझाव AJ AI को बेहतर बनाने में मदद करेगा।',
+        style: TextStyle(fontSize: 16, color: Color(0xFFDDEBFF))),
+      const SizedBox(height: 14),
+      TextField(controller: _feedbackController, minLines: 5, maxLines: 9,
+        maxLength: 3000, decoration: const InputDecoration(
+          hintText: 'यहाँ अपनी समस्या या सुझाव लिखें…', border: OutlineInputBorder())),
+      const SizedBox(height: 12),
+      FilledButton.icon(onPressed: _sharing ? null : _shareFeedback,
+        icon: const Icon(Icons.share_rounded),
+        label: Text(_sharing ? 'खुल रहा है…' : 'Share Feedback')),
+      const SizedBox(height: 8),
+      const Text('नोट: Feedback अभी ईमेल/मैसेज ऐप के जरिए आप स्वयं भेजेंगे; ऐप इसे किसी सर्वर पर जमा नहीं करता।',
+        style: TextStyle(color: Color(0xFF91A5C5), fontSize: 11, height: 1.4)),
+    ]),
+  );
 }
 
 class FeatureCard extends StatelessWidget {
