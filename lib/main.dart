@@ -114,8 +114,8 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Chat',
           ),
           NavigationDestination(
-            icon: Icon(Icons.face_retouching_natural),
-            label: 'Avatar',
+            icon: Icon(Icons.hub_outlined),
+            label: 'AI Hub',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
@@ -476,7 +476,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget buildOtherPage() {
-    final isAvatar = selectedTab == 2;
+    final isAiHub = selectedTab == 2;
 
     return Center(
       child: Padding(
@@ -485,13 +485,13 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              isAvatar ? Icons.face_rounded : Icons.person_rounded,
+              isAiHub ? Icons.hub_rounded : Icons.person_rounded,
               size: 75,
               color: purple,
             ),
             const SizedBox(height: 20),
             Text(
-              isAvatar ? 'AJ Avatar' : 'My Profile',
+              isAiHub ? 'AI Hub' : 'My Profile',
               style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
