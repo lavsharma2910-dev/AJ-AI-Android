@@ -44,33 +44,67 @@ jobs:
             - test/chat_context_test.dart
             - test/pending_chat_message_test.dart
 
-            Use this real user test sample as evidence:
-            - User: "mera naam kamal hai aap mere se hindi main baat karoge"
-              Assistant: "Bilkul Kamal ji! Ab se hum Hindi mein hi baat karenge."
-            - User: "ab aap sudh hindi main likho"
-              Assistant then switched to formal Devanagari Hindi.
-            - User asked how to make a free app, then a game, then "car sikhna realistic jaisi".
-              Assistant gave broad tool lists (Unity, Unreal, Buildbox, Construct 3,
-              GDevelop) and did not first clarify whether the user wants to learn
-              driving or build a driving simulator, nor whether the target is Android.
-            - User asked for live share-market data. Assistant correctly disclosed
-              that it had no live browsing/data, but should be able to distinguish
-              unavailable live data from general educational information.
-            Focus on:
-            1. Respecting a user's explicit Hindi / शुद्ध हिंदी preference consistently.
-            2. Natural, clear Hindi without awkward literal translation or unnecessary Hinglish.
-            3. Correctly handling names and conversation-language preference across turns.
-            4. Factual reliability: uncertainty, current/live data limitations, and no invented claims.
-            5. Clarifying ambiguous requests instead of over-answering.
-            6. Hindi examples for app/game-building guidance, with realistic beginner-friendly steps.
-            7. Prompt/context assembly, retry/fallback behavior, and tests that may cause language drift.
+            REAL USER TEST SAMPLE A:
+            - User asks in Roman Hindi to speak Hindi; assistant replies in Roman Hindi.
+            - User asks for शुद्ध हिंदी; assistant switches to Devanagari, but uses
+              unnecessarily formal phrases such as "विशिष्ट विषय" and "निःसंकोच".
+            - User asks how to make a free app, then a game. Assistant gives lists
+              of tools, but does not first establish whether the user wants guidance
+              or wants AJ AI to generate a ready-to-run project from a prompt.
+            - User says "car sikhna realistic jaisi". Assistant assumes game creation
+              and does not clarify whether the user wants to learn real driving or
+              build a driving simulator.
+            - User asks for live share-market data. Assistant correctly discloses
+              that it has no live browsing/data.
 
-            First report evidence with exact file paths and function/class names. Separate
-            confirmed code defects from hypotheses. Then propose a prioritized minimal
-            patch plan, exact test cases, and 5 Hindi benchmark conversations with
-            expected response characteristics. Do not claim a fix has been implemented.
-            Do not recommend paid services or changes that require billing. Do not
-            include stock/financial recommendations.
+            REAL USER TEST SAMPLE B (2026-12-02):
+            - User: "aap mere se hindi main baat karoge"
+              Assistant: "Bilkul! Ab se hum Hindi mein hi baat karenge."
+            - User: "sudh hindi main"
+              Assistant switches to Devanagari but uses overly formal wording:
+              "क्या आपके मन में कोई विशिष्ट विषय है जिसके विषय में आप चर्चा करना चाहते हैं?"
+            - User asks: "mere ko ak horrer game banana hai"
+              Assistant proposes story, stages, and asks about perspective/engine.
+            - User says they want it free: they provide a prompt and AJ AI should make
+              the app/game ready. Assistant says it cannot directly provide a playable
+              game file, but can design/code and suggests no-code tools. Evaluate whether
+              this limitation statement is accurate for the actual AJ AI product architecture;
+              do not assume capabilities absent from code.
+            - User describes a husband travelling through road and forest, reaching a
+              haunted house, defeating a ghost, and rescuing his wife/family. Assistant
+              creates a staged outline.
+            - User says "batao", then agrees to Stage 1. Assistant gives generic design
+              steps, then detailed GDevelop instructions.
+            - Assistant claims GDevelop works on both mobile and computer, suggests a
+              Play Store app, free account signup, and mobile drag-and-drop authoring.
+              Treat these as factual claims requiring code/product evidence or explicit
+              uncertainty; do not assume they are correct.
+            - User says they have not downloaded/opened the tool. Assistant responds
+              politely and pauses rather than forcing steps.
+
+            Focus on:
+            1. Respecting explicit Hindi / शुद्ध हिंदी preference consistently.
+            2. Natural, simple, conversational Hindi; avoid both Hinglish after शुद्ध हिंदी
+               is requested and excessively Sanskritized/formal Hindi.
+            3. Correctly handling names and language preference across turns.
+            4. Factual reliability: distinguish verified facts, assumptions, uncertainty,
+               current/live data limitations, free-tier restrictions, and unsupported claims.
+            5. Clarifying ambiguous requests before choosing an interpretation.
+            6. Understanding the user's desired outcome: prompt-to-ready-project generation
+               versus tutorial/guidance; state actual product capabilities accurately.
+            7. Beginner-friendly, actionable steps; avoid overwhelming lists and unsupported
+               claims about mobile app availability or free accounts/features.
+            8. Prompt/context assembly, retry/fallback behavior, and tests that may cause
+               language drift or loss of user preferences.
+
+            First report evidence with exact file paths and function/class names.
+            Separate confirmed code defects from hypotheses and conversational-quality
+            observations. For each concern, cite code evidence or say evidence is absent.
+            Then propose a prioritized minimal patch plan, exact test cases, and 5 Hindi
+            benchmark conversations with expected response characteristics.
+            Do not claim a fix has been implemented. Do not modify files. Do not recommend
+            paid services or changes that require billing. Do not include stock/financial
+            recommendations.
 
           settings: |-
             {
