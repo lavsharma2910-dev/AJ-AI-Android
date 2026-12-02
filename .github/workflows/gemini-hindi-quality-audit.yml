@@ -44,8 +44,19 @@ jobs:
             - test/chat_context_test.dart
             - test/pending_chat_message_test.dart
 
-            Review the supplied conversation transcript in the task context only
-            as a quality sample. Focus on:
+            Use this real user test sample as evidence:
+            - User: "mera naam kamal hai aap mere se hindi main baat karoge"
+              Assistant: "Bilkul Kamal ji! Ab se hum Hindi mein hi baat karenge."
+            - User: "ab aap sudh hindi main likho"
+              Assistant then switched to formal Devanagari Hindi.
+            - User asked how to make a free app, then a game, then "car sikhna realistic jaisi".
+              Assistant gave broad tool lists (Unity, Unreal, Buildbox, Construct 3,
+              GDevelop) and did not first clarify whether the user wants to learn
+              driving or build a driving simulator, nor whether the target is Android.
+            - User asked for live share-market data. Assistant correctly disclosed
+              that it had no live browsing/data, but should be able to distinguish
+              unavailable live data from general educational information.
+            Focus on:
             1. Respecting a user's explicit Hindi / शुद्ध हिंदी preference consistently.
             2. Natural, clear Hindi without awkward literal translation or unnecessary Hinglish.
             3. Correctly handling names and conversation-language preference across turns.
