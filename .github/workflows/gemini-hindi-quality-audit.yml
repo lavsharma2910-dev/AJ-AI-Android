@@ -105,6 +105,49 @@ jobs:
             Do not claim a fix has been implemented. Do not modify files. Do not recommend
             paid services or changes that require billing. Do not include stock/financial
             recommendations.
+            
+            REAL USER TEST SAMPLE C (2026-12-03):
+            - User first asks in Hindi what AJ AI can do. Assistant replies in Devanagari,
+              but uses many English parentheticals and mixed terminology.
+            - User asks for scrap business information in Hindi. Assistant switches to
+              Romanized Hinglish despite the earlier explicit Hindi preference.
+            - User explicitly corrects: "ye henglish hai hindi main likho". Assistant
+              then switches to Devanagari and mostly maintains it in subsequent turns.
+            - User asks about copper recycling and requests full details. Assistant makes
+              confident, unsupported claims: that the business is very highly profitable;
+              gives investment ranges (₹50,000–₹1 lakh trading, ₹5–15 lakh plant, later
+              ₹10–15 lakh+); claims ₹10–₹30/kg margins and ₹60,000–₹1.5 lakh monthly
+              earnings from 50–100 kg/day; and gives legal claims such as GST being
+              mandatory at large scale / copper trading, pollution permission not needed
+              for trading, and scrap dealer licensing in some states. These statements
+              are not backed by sources or stated assumptions in the conversation.
+            - Assistant describes buying scrap, wire stripping, furnace melting, sourcing,
+              weighing, safety and records. It does not adequately distinguish clean
+              copper grades/yields, contamination and recovery losses, working capital,
+              price volatility, buyer specifications, transport/storage/fire risks,
+              lawful sourcing documentation, or the exact approvals applicable to the
+              user's state and process.
+            - Audit these as claims made by the assistant, not as verified market prices,
+              legal requirements, or actual achievable profits. Do not repeat them as facts.
+            
+            Additional priorities from Sample C:
+            9. Once the user has selected Hindi, never switch back to Romanized Hinglish
+               merely because the user types in Roman Hindi. Preserve the language choice.
+            10. For business/financial planning, never invent assured margins, daily/monthly
+                income, investment ranges, or claims like "easily" profitable. Show the
+                assumptions, distinguish gross spread from net profit, account for yield,
+                operating costs, working capital and price risk, and clearly label estimates.
+            11. Do not state GST, municipal, police, scrap-dealer, or pollution permissions
+                as universal rules. Ask the location and exact activity when necessary;
+                distinguish trading/sorting/stripping from melting/smelting, and identify
+                what must be verified with current official authorities.
+            12. When asked for "puri details", provide a structured but practical business
+                analysis, including grades and quality checks, sourcing and buyer validation,
+                unit economics with transparent assumptions, records and lawful sourcing,
+                operational safety, environmental controls, and a staged low-risk feasibility
+                plan. Do not push furnace installation before validating supply, buyers,
+                permits, and economics.
+
 
           settings: |-
             {
