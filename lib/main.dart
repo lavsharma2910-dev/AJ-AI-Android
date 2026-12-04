@@ -1696,7 +1696,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: TextField(
                       controller: controller,
                       enabled: historyLoaded && !sendSaving && !restoreFailed,
-                      onSubmitted: (_) => send(),
+                      minLines: 1,
+                      maxLines: 5,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
+                      textCapitalization: TextCapitalization.sentences,
                       decoration: InputDecoration(
                         hintText: 'AJ को संदेश लिखें...',
                         filled: true,
