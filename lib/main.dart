@@ -786,7 +786,7 @@ class _ChatScreenState extends State<ChatScreen> {
       pendingQueue.isEmpty;
 
   String _makeSessionTitle(String message) {
-    final compact = message.replaceAll(RegExp(r'\\s+'), ' ').trim();
+    final compact = message.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (compact.length <= 34) return compact;
     return '${compact.substring(0, 31)}…';
   }
@@ -972,6 +972,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     controller.clear();
     scrollToBottom();
+    if (pendingQueue.isNotEmpty) processQueue();
   }
 
   Future<void> processQueue() async {
@@ -1219,6 +1220,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     final oldMessages = List<Map<String, String>>.from(messages);
     final oldQueue = List<PendingChatMessage>.from(pendingQueue);
+    final oldSessions = List<ChatSession>.from(sessions);
 
     sendSaving = true;
     setState(() {
@@ -1253,6 +1255,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
     if (!saved) {
       setState(() {
+        sessions
+          ..clear()
+          ..addAll(oldSessions);
         messages
           ..clear()
           ..addAll(oldMessages);
