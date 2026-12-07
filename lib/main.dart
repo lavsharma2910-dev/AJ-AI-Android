@@ -5,7 +5,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:aj_ai/voice_chat_screen.dart';
 import 'package:aj_ai/chat_session_store.dart';
@@ -802,6 +801,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     if (!await saveChatState()) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('वर्तमान Chat सेव नहीं हुई। नया Chat नहीं बनाया गया।')),
       );
@@ -932,6 +932,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (targetIndex < 0 || sessionId == activeSessionId) return;
 
     if (!await saveChatState()) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('वर्तमान Chat सेव नहीं हुई।')),
       );
