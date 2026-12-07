@@ -4,3 +4,14 @@ build/
 .pub/
 .idea/
 *.iml
+
+# Gemini CLI and local credentials
+.gemini/
+gha-creds-*.json
+.env
+.env.*
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pem
