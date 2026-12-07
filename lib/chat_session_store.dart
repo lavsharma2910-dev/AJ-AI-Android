@@ -228,9 +228,23 @@ class ChatSessionStore {
       messages.add({'type': 'aj', 'text': ChatSession.greeting});
     }
 
+    var initialTitle = 'नई बातचीत';
+    for (final message in messages) {
+      if (message['type'] == 'user' &&
+          (message['text'] ?? '').trim().isNotEmpty) {
+        final firstPrompt = (message['text'] ?? '')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim();
+        initialTitle = firstPrompt.length <= 34
+            ? firstPrompt
+            : '${firstPrompt.substring(0, 31)}…';
+        break;
+      }
+    }
+
     final initialSession = ChatSession(
       id: createRequestId(),
-      title: 'नई बातचीत',
+      title: initialTitle,
       updatedAt: DateTime.now().toUtc(),
       messages: messages,
       pendingQueue: pendingQueue,
