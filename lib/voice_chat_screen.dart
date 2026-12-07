@@ -32,6 +32,7 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
   Future<void> _initialize() async {
     try {
       final available = await _speech.initialize(
+        options: [SpeechToText.androidNoBluetooth],
         onStatus: (status) {
           if (mounted) setState(() => _listening = status == 'listening');
         },
