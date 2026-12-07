@@ -5,8 +5,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import 'package:aj_ai/voice_chat_screen.dart';
+import 'package:aj_ai/chat_session_store.dart';
 
 
 
@@ -255,8 +256,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Color(0xFF211B42),
                     ),
                     child: const Icon(
-                      Icons.face_3_rounded,
-                      size: 100,
+                      Icons.auto_awesome_rounded,
+                      size: 92,
                       color: Color(0xFFE6C8FF),
                     ),
                   ),
@@ -324,12 +325,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: FeatureCard(
                   icon: Icons.mic_rounded,
                   title: 'Voice Chat',
-                  subtitle: 'Coming Soon',
+                  subtitle: 'बोलकर बात करें',
                   colors: const [
                     Color(0xFFD16DBD),
                     Color(0xFF8A438E),
                   ],
-                  onTap: () => preview('Voice Chat'),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const VoiceChatScreen(),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -620,9 +626,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   static const apiUrl =
       'https://aj-ai-backend.lavsharma2910.workers.dev/chat';
-  static const chatStateKey = 'aj_ai_chat_state_v2';
-  static const historyKey = 'aj_ai_chat_history_v1';
-  static const queueKey = 'aj_ai_pending_queue_v1';
+  List<ChatSession> sessions = [];
+  String activeSessionId = '';
 
   bool isLoading = false;
   bool historyLoaded = false;
@@ -689,89 +694,24 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> loadHistory() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final savedV2 = prefs.getString(chatStateKey);
+      final stored = await ChatSessionStore.load();
+      sessions = stored.sessions;
+      activeSessionId = stored.activeSessionId;
 
-      if (savedV2 != null) {
-        final decoded = jsonDecode(savedV2);
-        if (decoded is! Map ||
-            decoded['messages'] is! List ||
-            decoded['pendingQueue'] is! List) {
-          throw const FormatException('Invalid AJ chat state v2');
-        }
-
-        for (final item in decoded['messages']) {
-          if (item is! Map ||
-              item['type'] is! String ||
-              item['text'] is! String) {
-            throw const FormatException('Invalid saved message');
-          }
-          messages.add({
-            'type': item['type'] as String,
-            'text': item['text'] as String,
-          });
-        }
-
-        final ids = <String>{};
-        for (final item in decoded['pendingQueue']) {
-          final queued = PendingChatMessage.fromJson(item);
-          if (!ids.add(queued.id)) {
-            throw const FormatException('Duplicate queued request ID');
-          }
-          pendingQueue.add(queued);
-        }
-      } else {
-        // One-time migration from the two legacy keys.
-        final savedHistory = prefs.getString(historyKey);
-        final savedQueue = prefs.getString(queueKey);
-
-        if (savedHistory != null) {
-          final decoded = jsonDecode(savedHistory);
-          if (decoded is! List) {
-            throw const FormatException('Invalid legacy chat history');
-          }
-          for (final item in decoded) {
-            if (item is! Map ||
-                item['type'] == null ||
-                item['text'] == null) {
-              throw const FormatException('Invalid legacy message');
-            }
-            messages.add({
-              'type': item['type'].toString(),
-              'text': item['text'].toString(),
-            });
-          }
-        }
-
-        if (savedQueue != null) {
-          final decoded = jsonDecode(savedQueue);
-          if (decoded is! List) {
-            throw const FormatException('Invalid legacy pending queue');
-          }
-          final ids = <String>{};
-          for (final item in decoded) {
-            if (item is String && item.trim().isEmpty) continue;
-            var queued = PendingChatMessage.fromJson(item);
-            if (!ids.add(queued.id)) {
-              queued = PendingChatMessage(
-                id: createRequestId(),
-                text: queued.text,
-                createdAt: queued.createdAt,
-                retryCount: queued.retryCount,
-              );
-              ids.add(queued.id);
-            }
-            pendingQueue.add(queued);
-          }
-        }
-      }
+      final active = sessions.firstWhere(
+        (session) => session.id == activeSessionId,
+      );
+      messages
+        ..clear()
+        ..addAll(active.messages);
+      pendingQueue
+        ..clear()
+        ..addAll(active.pendingQueue);
     } catch (e) {
       queueRestoreSafe = false;
       restoreFailed = true;
       debugPrint('Chat restore error; storage left untouched: $e');
-      if (mounted) {
-        setState(() => historyLoaded = true);
-      }
+      if (mounted) setState(() => historyLoaded = true);
       return;
     }
 
@@ -780,18 +720,15 @@ class _ChatScreenState extends State<ChatScreen> {
     if (messages.isEmpty) {
       messages.add({
         'type': 'aj',
-        'text': 'नमस्ते! 😊 मैं AJ हूँ। अब आप मुझसे सीधे AI चैट कर सकते हैं।',
+        'text': ChatSession.greeting,
       });
     }
 
-    // Persist migration/initial state before any network processing.
     if (!await saveChatState()) {
       queueRestoreSafe = false;
       restoreFailed = true;
-      debugPrint('Chat state initialization could not be saved.');
-      if (mounted) {
-        setState(() => historyLoaded = true);
-      }
+      debugPrint('Chat session initialization could not be saved.');
+      if (mounted) setState(() => historyLoaded = true);
       return;
     }
 
@@ -810,6 +747,8 @@ class _ChatScreenState extends State<ChatScreen> {
     setState(() {
       messages.clear();
       pendingQueue.clear();
+      sessions.clear();
+      activeSessionId = '';
       historyLoaded = false;
       restoreFailed = false;
       queueRestoreSafe = true;
@@ -818,20 +757,223 @@ class _ChatScreenState extends State<ChatScreen> {
     await loadHistory();
   }
 
+  void _captureActiveSession() {
+    final index = sessions.indexWhere(
+      (session) => session.id == activeSessionId,
+    );
+    if (index < 0) return;
+
+    sessions[index] = sessions[index].copyWith(
+      updatedAt: DateTime.now().toUtc(),
+      messages: List<Map<String, String>>.from(messages),
+      pendingQueue: List<PendingChatMessage>.from(pendingQueue),
+    );
+  }
+
   Future<bool> saveChatState() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final state = {
-        'version': 2,
-        'messages': messages,
-        'pendingQueue': pendingQueue.map((item) => item.toJson()).toList(),
-        'savedAt': DateTime.now().toUtc().toIso8601String(),
-      };
-      return await prefs.setString(chatStateKey, jsonEncode(state));
-    } catch (e) {
-      debugPrint('Chat state save error: $e');
-      return false;
+    if (activeSessionId.isEmpty || sessions.isEmpty) return false;
+    _captureActiveSession();
+    return ChatSessionStore.save(sessions, activeSessionId);
+  }
+
+  bool get canSwitchChats =>
+      historyLoaded &&
+      !restoreFailed &&
+      !sendSaving &&
+      !isLoading &&
+      !queueProcessing &&
+      pendingQueue.isEmpty;
+
+  String _makeSessionTitle(String message) {
+    final compact = message.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (compact.length <= 34) return compact;
+    return '${compact.substring(0, 31)}…';
+  }
+
+  Future<void> createNewChat() async {
+    if (!canSwitchChats) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('पहले वर्तमान Chat के Pending संदेश पूरे करें।'),
+        ),
+      );
+      return;
     }
+
+    if (!await saveChatState()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('वर्तमान Chat सेव नहीं हुई। नया Chat नहीं बनाया गया।')),
+      );
+      return;
+    }
+
+    final previousSessions = List<ChatSession>.from(sessions);
+    final previousId = activeSessionId;
+    final previousMessages = List<Map<String, String>>.from(messages);
+    final previousQueue = List<PendingChatMessage>.from(pendingQueue);
+    final newSession = ChatSession(
+      id: createRequestId(),
+      title: 'नई बातचीत',
+      updatedAt: DateTime.now().toUtc(),
+      messages: [
+        {'type': 'aj', 'text': ChatSession.greeting},
+      ],
+      pendingQueue: const [],
+    );
+
+    setState(() {
+      sessions.insert(0, newSession);
+      activeSessionId = newSession.id;
+      messages
+        ..clear()
+        ..addAll(newSession.messages);
+      pendingQueue.clear();
+    });
+
+    if (!await saveChatState()) {
+      if (!mounted) return;
+      setState(() {
+        sessions
+          ..clear()
+          ..addAll(previousSessions);
+        activeSessionId = previousId;
+        messages
+          ..clear()
+          ..addAll(previousMessages);
+        pendingQueue
+          ..clear()
+          ..addAll(previousQueue);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('नया Chat सेव नहीं हुआ; पुरानी बातचीत सुरक्षित है।')),
+      );
+      return;
+    }
+
+    controller.clear();
+    scrollToBottom();
+  }
+
+  Future<void> showChatHistory() async {
+    if (!canSwitchChats) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('History बदलने से पहले Pending संदेश पूरे करें।'),
+        ),
+      );
+      return;
+    }
+
+    final ordered = List<ChatSession>.from(sessions)
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+    final selectedId = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: card,
+        title: const Text('Chat History'),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: 360,
+          child: ordered.isEmpty
+              ? const Center(child: Text('अभी कोई पुरानी बातचीत नहीं है।'))
+              : ListView.separated(
+                  itemCount: ordered.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final session = ordered[index];
+                    final date = session.updatedAt.toLocal().toString();
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        session.id == activeSessionId
+                            ? Icons.chat_rounded
+                            : Icons.chat_bubble_outline_rounded,
+                        color: pink,
+                      ),
+                      title: Text(
+                        session.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        date.length >= 16 ? date.substring(0, 16) : date,
+                        style: const TextStyle(color: muted, fontSize: 11),
+                      ),
+                      trailing: session.id == activeSessionId
+                          ? const Icon(Icons.check_circle, color: pink, size: 19)
+                          : null,
+                      onTap: () => Navigator.pop(dialogContext, session.id),
+                    );
+                  },
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('बंद करें'),
+          ),
+        ],
+      ),
+    );
+
+    if (selectedId != null && selectedId != activeSessionId) {
+      await switchChatSession(selectedId);
+    }
+  }
+
+  Future<void> switchChatSession(String sessionId) async {
+    if (!canSwitchChats) return;
+
+    final targetIndex = sessions.indexWhere(
+      (session) => session.id == sessionId,
+    );
+    if (targetIndex < 0 || sessionId == activeSessionId) return;
+
+    if (!await saveChatState()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('वर्तमान Chat सेव नहीं हुई।')),
+      );
+      return;
+    }
+
+    final previousId = activeSessionId;
+    final previousMessages = List<Map<String, String>>.from(messages);
+    final previousQueue = List<PendingChatMessage>.from(pendingQueue);
+    final target = sessions[targetIndex];
+
+    setState(() {
+      activeSessionId = target.id;
+      messages
+        ..clear()
+        ..addAll(target.messages);
+      pendingQueue
+        ..clear()
+        ..addAll(target.pendingQueue);
+    });
+
+    if (!await saveChatState()) {
+      if (!mounted) return;
+      setState(() {
+        activeSessionId = previousId;
+        messages
+          ..clear()
+          ..addAll(previousMessages);
+        pendingQueue
+          ..clear()
+          ..addAll(previousQueue);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Chat बदल नहीं सकी; पुरानी बातचीत खुली रखी गई।')),
+      );
+      return;
+    }
+
+    controller.clear();
+    scrollToBottom();
+    if (pendingQueue.isNotEmpty) processQueue();
   }
 
   Future<void> processQueue() async {
@@ -1013,7 +1155,7 @@ class _ChatScreenState extends State<ChatScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: card,
         title: const Text('Clear Chat?'),
-        content: const Text('क्या आप पूरी Chat History मिटाना चाहते हैं?'),
+        content: const Text('क्या आप इस बातचीत के सभी संदेश मिटाना चाहते हैं? बाकी Chat History सुरक्षित रहेगी।'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -1030,13 +1172,23 @@ class _ChatScreenState extends State<ChatScreen> {
     if (confirm != true) return;
 
     final oldMessages = List<Map<String, String>>.from(messages);
+    final activeIndex = sessions.indexWhere(
+      (session) => session.id == activeSessionId,
+    );
+    final oldTitle = activeIndex >= 0 ? sessions[activeIndex].title : 'नई बातचीत';
     setState(() {
       messages
         ..clear()
         ..add({
           'type': 'aj',
-          'text': 'नमस्ते! 😊 मैं AJ हूँ। अब आप मुझसे सीधे AI चैट कर सकते हैं।',
+          'text': ChatSession.greeting,
         });
+      if (activeIndex >= 0) {
+        sessions[activeIndex] = sessions[activeIndex].copyWith(
+          title: 'नई बातचीत',
+          updatedAt: DateTime.now().toUtc(),
+        );
+      }
     });
 
     if (!await saveChatState()) {
@@ -1045,6 +1197,9 @@ class _ChatScreenState extends State<ChatScreen> {
         messages
           ..clear()
           ..addAll(oldMessages);
+        if (activeIndex >= 0) {
+          sessions[activeIndex] = sessions[activeIndex].copyWith(title: oldTitle);
+        }
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1066,9 +1221,20 @@ class _ChatScreenState extends State<ChatScreen> {
 
     final oldMessages = List<Map<String, String>>.from(messages);
     final oldQueue = List<PendingChatMessage>.from(pendingQueue);
+    final oldSessions = List<ChatSession>.from(sessions);
 
     sendSaving = true;
     setState(() {
+      final sessionIndex = sessions.indexWhere(
+        (session) => session.id == activeSessionId,
+      );
+      if (sessionIndex >= 0 &&
+          sessions[sessionIndex].title == 'नई बातचीत') {
+        sessions[sessionIndex] = sessions[sessionIndex].copyWith(
+          title: _makeSessionTitle(value),
+          updatedAt: DateTime.now().toUtc(),
+        );
+      }
       messages.add({'type': 'user', 'text': value});
       pendingQueue.add(PendingChatMessage(
         id: createRequestId(),
@@ -1090,6 +1256,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
     if (!saved) {
       setState(() {
+        sessions
+          ..clear()
+          ..addAll(oldSessions);
         messages
           ..clear()
           ..addAll(oldMessages);
@@ -1134,7 +1303,7 @@ class _ChatScreenState extends State<ChatScreen> {
             CircleAvatar(
               radius: 18,
               backgroundColor: Color(0xFF6746AE),
-              child: Icon(Icons.face_3_rounded, color: Colors.white),
+              child: Icon(Icons.auto_awesome_rounded, color: Colors.white),
             ),
             SizedBox(width: 10),
             Column(
@@ -1148,6 +1317,37 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
         ),
         actions: [
+          PopupMenuButton<String>(
+            tooltip: 'New Chat और History',
+            onSelected: (value) {
+              if (value == 'new') createNewChat();
+              if (value == 'history') showChatHistory();
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem<String>(
+                value: 'new',
+                enabled: canSwitchChats,
+                child: const Row(
+                  children: [
+                    Icon(Icons.add_comment_outlined, size: 20),
+                    SizedBox(width: 10),
+                    Text('New Chat'),
+                  ],
+                ),
+              ),
+              PopupMenuItem<String>(
+                value: 'history',
+                enabled: canSwitchChats,
+                child: const Row(
+                  children: [
+                    Icon(Icons.history_rounded, size: 20),
+                    SizedBox(width: 10),
+                    Text('Chat History'),
+                  ],
+                ),
+              ),
+            ],
+          ),
           IconButton(
             tooltip: 'Copy All',
             onPressed: messages.isEmpty ? null : copyConversation,
@@ -1316,7 +1516,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: TextField(
                       controller: controller,
                       enabled: historyLoaded && !sendSaving && !restoreFailed,
-                      onSubmitted: (_) => send(),
+                      minLines: 1,
+                      maxLines: 5,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
                       decoration: InputDecoration(
                         hintText: 'AJ को संदेश लिखें...',
                         filled: true,
