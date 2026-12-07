@@ -1154,7 +1154,7 @@ class _ChatScreenState extends State<ChatScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: card,
         title: const Text('Clear Chat?'),
-        content: const Text('क्या आप पूरी Chat History मिटाना चाहते हैं?'),
+        content: const Text('क्या आप इस बातचीत के सभी संदेश मिटाना चाहते हैं? बाकी Chat History सुरक्षित रहेगी।'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
