@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import 'package:aj_ai/voice_chat_screen.dart';
 
 
 
@@ -255,8 +256,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Color(0xFF211B42),
                     ),
                     child: const Icon(
-                      Icons.face_3_rounded,
-                      size: 100,
+                      Icons.auto_awesome_rounded,
+                      size: 92,
                       color: Color(0xFFE6C8FF),
                     ),
                   ),
@@ -324,12 +325,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: FeatureCard(
                   icon: Icons.mic_rounded,
                   title: 'Voice Chat',
-                  subtitle: 'Coming Soon',
+                  subtitle: 'बोलकर बात करें',
                   colors: const [
                     Color(0xFFD16DBD),
                     Color(0xFF8A438E),
                   ],
-                  onTap: () => preview('Voice Chat'),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const VoiceChatScreen(),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1134,7 +1140,7 @@ class _ChatScreenState extends State<ChatScreen> {
             CircleAvatar(
               radius: 18,
               backgroundColor: Color(0xFF6746AE),
-              child: Icon(Icons.face_3_rounded, color: Colors.white),
+              child: Icon(Icons.auto_awesome_rounded, color: Colors.white),
             ),
             SizedBox(width: 10),
             Column(
@@ -1316,7 +1322,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: TextField(
                       controller: controller,
                       enabled: historyLoaded && !sendSaving && !restoreFailed,
-                      onSubmitted: (_) => send(),
+                      minLines: 1,
+                      maxLines: 5,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
                       decoration: InputDecoration(
                         hintText: 'AJ को संदेश लिखें...',
                         filled: true,
