@@ -1,0 +1,24 @@
+# Never expose local credentials or signing material to Gemini context.
+.env
+.env.*
+**/.env
+**/.env.*
+key.properties
+**/key.properties
+*.jks
+**/*.jks
+*.keystore
+**/*.keystore
+*.p12
+**/*.p12
+*.pem
+**/*.pem
+gha-creds-*.json
+**/gha-creds-*.json
+**/*service-account*.json
+**/*credentials*.json
+**/*secrets*.json
+**/secrets/**
+**/secret/**
+google-services.json
+**/google-services.json
