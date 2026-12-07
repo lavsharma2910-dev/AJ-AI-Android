@@ -43,10 +43,8 @@ jobs:
             {
               "tools": {
                 "core": [
-                  "read_file",
                   "read_many_files",
                   "list_directory",
-                  "grep_search",
                   "glob"
                 ]
               },
@@ -81,7 +79,7 @@ jobs:
             - Do not edit, create, delete, or format files.
             - Do not create commits, branches, issues, pull requests, or comments.
             - Do not use shell commands, network access, or external services.
-            - Only use the enabled read-only file tools.
+            - Only use the enabled read-only file tools; inspect file contents through read_many_files so ignore rules are enforced.
             - Never reveal, reproduce, or guess secrets. If a possible secret is noticed in ordinary source context, report only its file path and redact the value.
             - Do not claim that tests, builds, or runtime checks passed unless verified evidence is present in the repository context.
 
