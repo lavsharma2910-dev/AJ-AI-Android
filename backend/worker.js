@@ -142,12 +142,6 @@ export default {
       : "";
 
     if (!message || message.length > 6000) {
-      console.log(JSON.stringify({
-        event: "chat_rejected",
-        requestId,
-        reason: "invalid_message",
-        totalDurationMs: Date.now() - requestStartedAt
-      }));
       return response({
         error: "Message is required (maximum 6000 characters)",
         requestId
@@ -176,12 +170,6 @@ export default {
     ];
 
     // Correlate timings without logging prompts, chat history, or credentials.
-    console.log(JSON.stringify({
-      event: "chat_start",
-      requestId,
-      historyCount: history.length,
-      messageLength: message.length
-    }));
 
     // Try primary model, then backup model.
     for (const model of MODELS) {
@@ -191,25 +179,12 @@ export default {
         env.GEMINI_API_KEY
       );
 
-      console.log(JSON.stringify({
-        event: "gemini_attempt",
-        requestId,
-        model,
-        success: result.ok,
-        status: result.status || 200,
-        durationMs: result.durationMs
-      }));
+      console.log(`AJ_AI_ATTEMPT_DURATION_MS=${result.durationMs}`);
 
       if (result.ok) {
         const totalDurationMs = Date.now() - requestStartedAt;
         const fallbackUsed = model !== MODELS[0];
-        console.log(JSON.stringify({
-          event: "chat_complete",
-          requestId,
-          model: result.model,
-          totalDurationMs,
-          fallbackUsed
-        }));
+        console.log(`AJ_AI_TOTAL_DURATION_MS=${totalDurationMs}`);
         return response({
           reply: result.answer,
           model: result.model,
@@ -232,11 +207,7 @@ export default {
     }
 
     const totalDurationMs = Date.now() - requestStartedAt;
-    console.log(JSON.stringify({
-      event: "chat_failed",
-      requestId,
-      totalDurationMs
-    }));
+    console.log(`AJ_AI_TOTAL_DURATION_MS=${totalDurationMs}`);
     return response({
       error: "Both AI models are temporarily unavailable. Please try again shortly.",
       requestId,
