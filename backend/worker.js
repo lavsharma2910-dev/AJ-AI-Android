@@ -329,7 +329,7 @@ export default {
       : null;
     const baseSystemInstruction = buildSystemInstruction(message);
     const systemInstruction = liveNewsRequested
-      ? baseSystemInstruction + "\\n\\n" + formatLiveNewsContext(liveNews)
+      ? baseSystemInstruction + "\n\n" + formatLiveNewsContext(liveNews)
       : baseSystemInstruction;
 
     // Try primary model, then backup model.
