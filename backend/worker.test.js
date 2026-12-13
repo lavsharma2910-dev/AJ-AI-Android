@@ -9,6 +9,7 @@ function installMocks({ gdeltStatus = 200, articles = [] } = {}) {
   let gdeltCalls = 0;
   let geminiCalls = 0;
   let lastSystemInstruction = "";
+  let lastGdeltQuery = "";
 
   globalThis.caches = {
     default: {
@@ -22,6 +23,7 @@ function installMocks({ gdeltStatus = 200, articles = [] } = {}) {
 
     if (target.includes("api.gdeltproject.org")) {
       gdeltCalls += 1;
+      lastGdeltQuery = new URL(target).searchParams.get("query") || "";
       return new Response(JSON.stringify({ articles }), {
         status: gdeltStatus,
         headers: { "Content-Type": "application/json" }
@@ -49,7 +51,8 @@ function installMocks({ gdeltStatus = 200, articles = [] } = {}) {
 
   return {
     counts: () => ({ gdeltCalls, geminiCalls }),
-    systemInstruction: () => lastSystemInstruction
+    systemInstruction: () => lastSystemInstruction,
+    gdeltQuery: () => lastGdeltQuery
   };
 }
 
@@ -134,6 +137,21 @@ test("provider rate limit is disclosed instead of inventing live headlines", asy
     assert.equal(result.body.liveSearch.success, false);
     assert.equal(result.body.liveSearch.sourceCount, 0);
     assert.match(mocks.systemInstruction(), /LIVE NEWS SEARCH STATUS: unavailable/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  }
+});
+
+test("live news search removes email addresses and phone-like numbers from the external query", async () => {
+  const mocks = installMocks();
+
+  try {
+    const result = await sendChat("latest news about India contact user@example.com 9876543210");
+    assert.equal(result.status, 200);
+    assert.match(mocks.gdeltQuery(), /India/);
+    assert.doesNotMatch(mocks.gdeltQuery(), /user@example\\.com|9876543210/);
   } finally {
     globalThis.fetch = originalFetch;
     if (originalCaches === undefined) delete globalThis.caches;
