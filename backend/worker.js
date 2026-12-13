@@ -46,7 +46,7 @@ function buildSystemInstruction(message) {
     "10. A direct language instruction remains in force for the current response even if the message itself is written in another language.",
     "SCRIPT/LANGUAGE CLUE FOR THIS TURN: " + scriptHint,
     "Be honest, safe and practical. Never invent facts, sources, links, searches, tests or actions."
-  ].join("\\n");
+  ].join("\n");
 }
 
 async function callGemini(model, contents, apiKey, systemInstruction) {
