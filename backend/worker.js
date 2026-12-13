@@ -50,22 +50,25 @@ function buildSystemInstruction(message) {
 }
 
 
-const LIVE_NEWS_PATTERN = /\b(latest|today|current|right now|live|news|breaking|recent|this week|updated)\b|आज|ताज़ा|ताजा|समाचार|खबर|अभी|वर्तमान|नवीनतम/iu;
+const LIVE_NEWS_PATTERN = /\b(latest|today|current|right now|live|news|breaking|recent|this week|updated|aaj|taaza|khabar|samachar|abhi|vartaman|naveenatam)\b|आज|ताज़ा|ताजा|समाचार|खबर|अभी|वर्तमान|नवीनतम/iu;
+const WEATHER_PATTERN = /\b(weather|forecast|temperature)\b|मौसम|तापमान|बारिश|mausam/iu;
 
 function needsLiveNews(message) {
-  return LIVE_NEWS_PATTERN.test(message);
+  return LIVE_NEWS_PATTERN.test(message) && !WEATHER_PATTERN.test(message);
+}
+
+function buildNewsSearchQuery(message) {
+  const cleaned = message
+    .replace(LIVE_NEWS_PATTERN, " ")
+    .replace(/\b(what|whats|what's|tell|me|about|please|show|give|the|is|are|in|on|for|of|ki|ka|ke|mein|me|par|batao|bataye|dikhao)\b/giu, " ")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return (cleaned || message.trim()).slice(0, 180);
 }
 
 async function fetchLiveNews(message) {
-  const query = message.replace(LIVE_NEWS_PATTERN, " ")
-    .replace(/[\r\n]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 180);
-
-  if (!query) {
-    return { ok: false, articles: [], reason: "empty_query" };
-  }
+  const query = buildNewsSearchQuery(message);
 
   const searchUrl = new URL("https://api.gdeltproject.org/api/v2/doc/doc");
   searchUrl.searchParams.set("query", query);
@@ -76,16 +79,18 @@ async function fetchLiveNews(message) {
   searchUrl.searchParams.set("sort", "datedesc");
 
   const cacheKey = new Request(searchUrl.toString(), { method: "GET" });
-  const cache = caches.default;
+  const cache = typeof caches !== "undefined" ? caches.default : null;
 
-  try {
-    const cached = await cache.match(cacheKey);
-    if (cached) {
-      const data = await cached.json();
-      return { ok: true, articles: data.articles || [], cached: true };
+  if (cache) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const data = await cached.json();
+        return { ok: true, articles: data.articles || [], cached: true };
+      }
+    } catch {
+      // Cache is an optimization only; continue with the live provider.
     }
-  } catch {
-    // Cache is an optimization only; continue with the live provider.
   }
 
   const controller = new AbortController();
@@ -129,18 +134,20 @@ async function fetchLiveNews(message) {
         }).filter(article => article.title && article.url)
       : [];
 
-    try {
-      await cache.put(
-        cacheKey,
-        new Response(JSON.stringify({ articles }), {
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "public, max-age=300"
-          }
-        })
-      );
-    } catch {
-      // A cache write failure must not discard valid search results.
+    if (cache) {
+      try {
+        await cache.put(
+          cacheKey,
+          new Response(JSON.stringify({ articles }), {
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": "public, max-age=300"
+            }
+          })
+        );
+      } catch {
+        // A cache write failure must not discard valid search results.
+      }
     }
 
     return { ok: true, articles, cached: false };
