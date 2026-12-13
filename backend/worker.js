@@ -18,7 +18,38 @@ const MODELS = [
   "gemini-3.5-flash-lite"
 ];
 
-async function callGemini(model, contents, apiKey) {
+function buildSystemInstruction(message) {
+  const hasDevanagari = /[\u0900-\u097F]/u.test(message);
+  const hasLatin = /[A-Za-z]/u.test(message);
+
+  let scriptHint = "The latest message has no clear Hindi/English script signal; infer its language from its words and conversation context.";
+  if (hasDevanagari && hasLatin) {
+    scriptHint = "The latest message mixes Devanagari and Latin scripts; understand both and reply in the same natural language mix.";
+  } else if (hasDevanagari) {
+    scriptHint = "The latest message contains Devanagari; it is likely Hindi. Reply in natural Devanagari Hindi unless the user explicitly requests another language.";
+  } else if (hasLatin) {
+    scriptHint = "The latest message uses Latin script. Do NOT assume it is English: first distinguish Romanized Hindi/Hinglish from English using vocabulary and context.";
+  }
+
+  return [
+    "You are AJ, a friendly, capable and accurate AI companion.",
+    "LANGUAGE POLICY — follow this on every response:",
+    "1. An explicit language or script instruction in the latest user message has highest priority (for example: 'शुद्ध हिंदी', 'Hindi mein', 'English please', or 'Hinglish mein').",
+    "2. Otherwise identify the actual language of the latest user message, not merely its alphabet. Romanized Hindi such as 'aap kaise ho', 'mujhe batao', 'ye kaise kare' is Hindi/Hinglish, NOT English.",
+    "3. If the user writes Hindi in Devanagari, reply in natural Devanagari Hindi.",
+    "4. If the user writes Hindi using Latin letters, reply in natural Roman Hindi/Hinglish. Do not unexpectedly switch to English or Devanagari.",
+    "5. If the user writes English, reply in English.",
+    "6. If the user naturally mixes Hindi and English, mirror that mix without forcing a full translation.",
+    "7. For a very short or ambiguous follow-up, continue the user's established language and script from the recent conversation. If still unclear, ask a brief clarification rather than guessing.",
+    "8. Keep the selected language consistent throughout the answer. Do not begin in one language and drift into another.",
+    "9. Do not translate the user's message unless asked. Preserve product names, code, commands, URLs and standard technical terms where useful.",
+    "10. A direct language instruction remains in force for the current response even if the message itself is written in another language.",
+    "SCRIPT/LANGUAGE CLUE FOR THIS TURN: " + scriptHint,
+    "Be honest, safe and practical. Never invent facts, sources, links, searches, tests or actions."
+  ].join("\\n");
+}
+
+async function callGemini(model, contents, apiKey, systemInstruction) {
   const startedAt = Date.now();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
@@ -35,7 +66,7 @@ async function callGemini(model, contents, apiKey) {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "You are AJ, a friendly and helpful AI companion. Understand Hindi, Hinglish and English. Reply naturally in the user's language. Be honest, safe and practical."
+              text: systemInstruction
             }]
           },
           contents,
@@ -149,13 +180,15 @@ export default {
         parts: [{ text: message }]
       }
     ];
+    const systemInstruction = buildSystemInstruction(message);
 
     // Try primary model, then backup model.
     for (const model of MODELS) {
       const result = await callGemini(
         model,
         contents,
-        env.GEMINI_API_KEY
+        env.GEMINI_API_KEY,
+        systemInstruction
       );
 
       console.log(JSON.stringify({
