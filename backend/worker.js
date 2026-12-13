@@ -61,9 +61,9 @@ function needsLiveNews(message) {
 function buildNewsSearchQuery(message) {
   const cleaned = message
     .replace(LIVE_NEWS_CLEAN_PATTERN, " ")
-    .replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/giu, " ")
-    .replace(/\\b(?:\\+?\\d[\\d\\s().-]{8,}\\d)\\b/g, " ")
-    .replace(/https?:\\/\\/\\S+/giu, " ")
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu, " ")
+    .replace(/\b(?:\+?\d[\d\s().-]{8,}\d)\b/g, " ")
+    .replace(/https?:\/\/\S+/giu, " ")
     .replace(/\b(what|whats|what's|tell|me|about|please|show|give|the|is|are|in|on|for|of|ki|ka|ke|mein|me|par|batao|bataye|dikhao)\b/giu, " ")
     .replace(/[\r\n]+/g, " ")
     .replace(/\s+/g, " ")
