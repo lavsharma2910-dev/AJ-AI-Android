@@ -22,3 +22,11 @@ gha-creds-*.json
 **/secret/**
 google-services.json
 **/google-services.json
+
+# Keep automation, generated Android files, and local build output out of Gemini context.
+.github/
+.git/
+android/
+build/
+.dart_tool/
+.gemini/
