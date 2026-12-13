@@ -58,6 +58,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
+      - name: Exclude automation and generated files from Gemini context
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pattern in ".github/" ".git/" "android/" "build/" ".dart_tool/" ".gemini/"; do
+            grep -qxF "$pattern" .geminiignore || printf '%s\\n' "$pattern" >> .geminiignore
+          done
+
       - name: Run Gemini with restricted file tools
         id: gemini
         uses: google-github-actions/run-gemini-cli@07d4f8d2ee4a891b5e2541e0ea2c78536ed7147d
@@ -113,7 +121,7 @@ jobs:
             FILE SCOPE:
             - Read only relevant source under lib/, backend/, test/, and pubspec.yaml when needed for understanding.
             - You may create or modify only Dart files under lib/ or test/, and JavaScript files under backend/.
-            - Do not modify pubspec.yaml, lockfiles, workflows, Android files, credentials, docs, or any other paths.
+            - Do not modify pubspec.yaml, lockfiles, workflows, .geminiignore, Android files, credentials, docs, or any other paths. The workflow itself adds context exclusions to .geminiignore before this step.
             - Do not delete files. Do not add dependencies.
             - If the requested work requires files outside the allowed edit scope, stop and explain the blocker instead of bypassing the scope.
 
@@ -135,14 +143,15 @@ jobs:
         run: |
           set -euo pipefail
           changed="$( { git diff --name-only; git ls-files --others --exclude-standard; } | sort -u )"
-          if [ -z "$changed" ]; then
-            echo "::error::Gemini produced no source changes. No branch or PR will be created."
+          code_changed="$( { git diff --name-only -- lib backend test; git ls-files --others --exclude-standard -- lib backend test; } | sort -u )"
+          if [ -z "$code_changed" ]; then
+            echo "::error::Gemini produced no allowed source-code changes. No branch or PR will be created."
             exit 1
           fi
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
-              lib/*.dart|backend/*.js|test/*.dart) ;;
+              .geminiignore|lib/*.dart|backend/*.js|test/*.dart) ;;
               *) echo "::error::Out-of-scope file changed: $file"; exit 1 ;;
             esac
           done <<< "$changed"
@@ -182,7 +191,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH_NAME"
-          git add --all -- lib backend test
+          git add --all -- .geminiignore lib backend test
           git diff --cached --check
           git commit -m "Gemini-assisted AJ AI quality and reliability improvements"
           git push --set-upstream origin "$BRANCH_NAME"
