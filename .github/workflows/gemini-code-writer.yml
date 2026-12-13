@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           for pattern in ".github/" ".git/" "android/" "build/" ".dart_tool/" ".gemini/"; do
-            grep -qxF "$pattern" .geminiignore || printf '%s\\n' "$pattern" >> .geminiignore
+            grep -qxF "$pattern" .geminiignore || echo "$pattern" >> .geminiignore
           done
 
       - name: Run Gemini with restricted file tools
