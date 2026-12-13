@@ -1257,7 +1257,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             children: [
                               SelectableLinkify(
                                 text: messageText,
-                                linkifiers: const [UrlLinkifier()],
+                                linkifiers: [UrlLinkifier()],
                                 options: const LinkifyOptions(humanize: false),
                                 style: const TextStyle(
                                   fontSize: 15,
