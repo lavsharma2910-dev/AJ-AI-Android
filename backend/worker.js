@@ -51,6 +51,7 @@ function buildSystemInstruction(message) {
 
 
 const LIVE_NEWS_PATTERN = /\b(latest|today|current|right now|live|news|breaking|recent|this week|updated|aaj|taaza|khabar|samachar|abhi|vartaman|naveenatam)\b|आज|ताज़ा|ताजा|समाचार|खबर|अभी|वर्तमान|नवीनतम/iu;
+const LIVE_NEWS_CLEAN_PATTERN = /\b(latest|today|current|right now|live|news|breaking|recent|this week|updated|aaj|taaza|khabar|samachar|abhi|vartaman|naveenatam)\b|आज|ताज़ा|ताजा|समाचार|खबर|अभी|वर्तमान|नवीनतम/giu;
 const WEATHER_PATTERN = /\b(weather|forecast|temperature)\b|मौसम|तापमान|बारिश|mausam/iu;
 
 function needsLiveNews(message) {
@@ -59,7 +60,10 @@ function needsLiveNews(message) {
 
 function buildNewsSearchQuery(message) {
   const cleaned = message
-    .replace(LIVE_NEWS_PATTERN, " ")
+    .replace(LIVE_NEWS_CLEAN_PATTERN, " ")
+    .replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/giu, " ")
+    .replace(/\\b(?:\\+?\\d[\\d\\s().-]{8,}\\d)\\b/g, " ")
+    .replace(/https?:\\/\\/\\S+/giu, " ")
     .replace(/\b(what|whats|what's|tell|me|about|please|show|give|the|is|are|in|on|for|of|ki|ka|ke|mein|me|par|batao|bataye|dikhao)\b/giu, " ")
     .replace(/[\r\n]+/g, " ")
     .replace(/\s+/g, " ")
