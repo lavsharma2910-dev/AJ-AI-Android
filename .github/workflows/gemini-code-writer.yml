@@ -137,6 +137,7 @@ jobs:
             Summarize exact files changed, the issue addressed, tests added, and anything not verified. Never claim runtime/device testing.
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
 
       - name: Enforce file scope and check patch
         shell: bash
