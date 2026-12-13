@@ -151,7 +151,7 @@ test("live news search removes email addresses and phone-like numbers from the e
     const result = await sendChat("latest news about India contact user@example.com 9876543210");
     assert.equal(result.status, 200);
     assert.match(mocks.gdeltQuery(), /India/);
-    assert.doesNotMatch(mocks.gdeltQuery(), /user@example\\.com|9876543210/);
+    assert.doesNotMatch(mocks.gdeltQuery(), /user@example\.com|9876543210/);
   } finally {
     globalThis.fetch = originalFetch;
     if (originalCaches === undefined) delete globalThis.caches;
