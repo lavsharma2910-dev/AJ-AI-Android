@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_linkify/flutter_linkify.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 
 
@@ -1253,12 +1255,38 @@ class _ChatScreenState extends State<ChatScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              SelectableText(
-                                messageText,
+                              SelectableLinkify(
+                                text: messageText,
+                                linkifiers: const [UrlLinkifier()],
+                                options: const LinkifyOptions(humanize: false),
                                 style: const TextStyle(
                                   fontSize: 15,
                                   height: 1.4,
                                 ),
+                                linkStyle: const TextStyle(
+                                  color: Color(0xFFBDA7FF),
+                                  decoration: TextDecoration.underline,
+                                ),
+                                onOpen: (link) async {
+                                  final uri = Uri.tryParse(link.url);
+                                  if (uri == null ||
+                                      (uri.scheme != 'https' &&
+                                          uri.scheme != 'http')) {
+                                    return;
+                                  }
+
+                                  final opened = await launchUrl(
+                                    uri,
+                                    mode: LaunchMode.externalApplication,
+                                  );
+                                  if (!opened && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Link नहीं खुल सका। कृपया दोबारा प्रयास करें।'),
+                                      ),
+                                    );
+                                  }
+                                },
                               ),
                               IconButton(
                                 visualDensity: VisualDensity.compact,
