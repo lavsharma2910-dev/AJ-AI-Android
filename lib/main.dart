@@ -1275,16 +1275,26 @@ class _ChatScreenState extends State<ChatScreen> {
                                     return;
                                   }
 
-                                  final opened = await launchUrl(
-                                    uri,
-                                    mode: LaunchMode.externalApplication,
-                                  );
-                                  if (!opened && context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Link नहीं खुल सका। कृपया दोबारा प्रयास करें।'),
-                                      ),
+                                  try {
+                                    final opened = await launchUrl(
+                                      uri,
+                                      mode: LaunchMode.externalApplication,
                                     );
+                                    if (!opened && context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Link नहीं खुल सका। कृपया दोबारा प्रयास करें।'),
+                                        ),
+                                      );
+                                    }
+                                  } catch (_) {
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Link खोलने में समस्या आई। कृपया दोबारा प्रयास करें।'),
+                                        ),
+                                      );
+                                    }
                                   }
                                 },
                               ),
