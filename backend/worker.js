@@ -336,6 +336,16 @@ export default {
       ? baseSystemInstruction + "\n\n" + formatLiveNewsContext(liveNews)
       : baseSystemInstruction;
 
+    if (liveNewsRequested) {
+      console.log(JSON.stringify({
+        event: "live_news_search",
+        success: liveNews.ok,
+        sourceCount: liveNews.articles.length,
+        cached: Boolean(liveNews.cached),
+        reason: liveNews.reason || null
+      }));
+    }
+
     // Try primary model, then backup model.
     for (const model of MODELS) {
       const result = await callGemini(
