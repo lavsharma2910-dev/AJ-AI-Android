@@ -50,7 +50,7 @@ function buildSystemInstruction(message) {
 }
 
 
-const LIVE_NEWS_PATTERN = /\\b(latest|today|current|right now|live|news|breaking|recent|this week|updated)\\b|आज|ताज़ा|ताजा|समाचार|खबर|अभी|वर्तमान|नवीनतम/iu;
+const LIVE_NEWS_PATTERN = /\b(latest|today|current|right now|live|news|breaking|recent|this week|updated)\b|आज|ताज़ा|ताजा|समाचार|खबर|अभी|वर्तमान|नवीनतम/iu;
 
 function needsLiveNews(message) {
   return LIVE_NEWS_PATTERN.test(message);
@@ -58,8 +58,8 @@ function needsLiveNews(message) {
 
 async function fetchLiveNews(message) {
   const query = message.replace(LIVE_NEWS_PATTERN, " ")
-    .replace(/[\\r\\n]+/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, 180);
 
@@ -171,7 +171,7 @@ function formatLiveNewsContext(searchResult) {
     `Source country: ${article.sourceCountry || "Not supplied"}`,
     `Language: ${article.language || "Not supplied"}`,
     `URL: ${article.url}`
-  ].join(" | ")).join("\\n");
+  ].join(" | ")).join("\n");
 
   return [
     "LIVE NEWS SEARCH STATUS: successful. These are recent article records returned by GDELT for the user's query, limited to the last 7 days.",
@@ -182,7 +182,7 @@ function formatLiveNewsContext(searchResult) {
     "Credit the GDELT Project as the news discovery index: https://www.gdeltproject.org/.",
     "Retrieved article records:",
     sources
-  ].join("\\n");
+  ].join("\n");
 }
 
 async function callGemini(model, contents, apiKey, systemInstruction) {
