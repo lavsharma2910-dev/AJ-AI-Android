@@ -10,4 +10,45 @@ void main() {
     expect(find.byType(AJAIApp), findsOneWidget);
     expect(find.byType(MaterialApp), findsOneWidget);
   });
+
+  testWidgets('home shows the Hindi welcome and abstract AI core',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const AJAIApp());
+
+    expect(find.text('नमस्ते! मैं AJ हूँ 💜'), findsOneWidget);
+    expect(find.text('आज आप क्या करना चाहेंगे?'), findsOneWidget);
+    expect(find.byIcon(Icons.all_inclusive_rounded), findsOneWidget);
+    expect(find.text('AI Chat'), findsOneWidget);
+    expect(find.text('Voice Chat'), findsOneWidget);
+  });
+
+  testWidgets('AI Hub navigation explains that the section is pending',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const AJAIApp());
+
+    await tester.tap(find.text('AI Hub'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('AI Hub'), findsOneWidget);
+    expect(find.text('यह सेक्शन अगले विकास चरण में उपलब्ध होगा।'),
+        findsOneWidget);
+
+    await tester.tap(find.text('Back to Home'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('नमस्ते! मैं AJ हूँ 💜'), findsOneWidget);
+  });
+
+  testWidgets('Voice Chat clearly reports preview status',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const AJAIApp());
+
+    final voiceCard = find.text('Voice Chat');
+    await tester.ensureVisible(voiceCard);
+    await tester.tap(voiceCard);
+    await tester.pump();
+
+    expect(find.text('Voice Chat अभी निर्माण के चरण में है।'),
+        findsOneWidget);
+  });
 }
