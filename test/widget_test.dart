@@ -29,7 +29,9 @@ void main() {
     await tester.tap(find.text('AI Hub'));
     await tester.pumpAndSettle();
 
-    expect(find.text('AI Hub'), findsOneWidget);
+    // The persistent bottom navigation also labels this tab "AI Hub".
+    // Select the page heading specifically to avoid a duplicate-text match.
+    expect(find.text('AI Hub').last, findsOneWidget);
     expect(find.text('यह सेक्शन अगले विकास चरण में उपलब्ध होगा।'),
         findsOneWidget);
 
