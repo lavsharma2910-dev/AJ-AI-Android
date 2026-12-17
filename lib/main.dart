@@ -20,8 +20,8 @@ void main() {
 }
 
 const Color bg = Color(0xFF090B18);
-const Color purple = Color(0xFF9B6DFF);
-const Color pink = Color(0xFFE58BDB);
+const Color purple = Color(0xFF7B72FF);
+const Color pink = Color(0xFF42C8FF);
 const Color card = Color(0xFF171A2E);
 const Color muted = Color(0xFF9DA3BD);
 
@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF17132E), bg, Color(0xFF101B32)],
+            colors: [Color(0xFF101A35), bg, Color(0xFF10243A)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -190,9 +190,9 @@ class _HomeScreenState extends State<HomeScreen> {
               borderRadius: BorderRadius.circular(28),
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFF38265F),
-                  Color(0xFF20274F),
-                  Color(0xFF171B35),
+                  Color(0xFF174A78),
+                  Color(0xFF28245C),
+                  Color(0xFF111B35),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -242,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: const LinearGradient(
-                      colors: [purple, pink, Color(0xFF5948C9)],
+                      colors: [Color(0xFF42C8FF), purple, Color(0xFF5948C9)],
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -330,8 +330,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   title: 'AI Chat',
                   subtitle: 'बातचीत शुरू करें',
                   colors: const [
-                    Color(0xFF8055D9),
-                    Color(0xFF5037A2),
+                    Color(0xFF397FEA),
+                    Color(0xFF5143B8),
                   ],
                   onTap: openChat,
                 ),
@@ -343,8 +343,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   title: 'Voice Chat',
                   subtitle: 'Coming Soon',
                   colors: const [
-                    Color(0xFFD16DBD),
-                    Color(0xFF8A438E),
+                    Color(0xFF7565E8),
+                    Color(0xFF3D559F),
                   ],
                   onTap: () => preview('Voice Chat'),
                 ),
