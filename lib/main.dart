@@ -21,7 +21,7 @@ void main() {
 
 const Color bg = Color(0xFF090B18);
 const Color purple = Color(0xFF7B72FF);
-const Color pink = Color(0xFF42C8FF);
+const Color cyan = Color(0xFF42C8FF);
 const Color card = Color(0xFF171A2E);
 const Color muted = Color(0xFF9DA3BD);
 
@@ -140,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(15),
                   gradient: const LinearGradient(
-                    colors: [purple, pink],
+                    colors: [purple, cyan],
                   ),
                 ),
                 child: const Icon(
@@ -246,7 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: pink.withOpacity(0.3),
+                        color: cyan.withOpacity(0.3),
                         blurRadius: 35,
                         spreadRadius: 4,
                       ),
@@ -413,7 +413,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: const Row(
               children: [
-                Icon(Icons.auto_awesome, color: pink, size: 27),
+                Icon(Icons.auto_awesome, color: cyan, size: 27),
                 SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -442,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   'MADE IN INDIA 🇮🇳',
                   style: TextStyle(
-                    color: pink,
+                    color: cyan,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 2,
@@ -608,7 +608,7 @@ class SmallFeature extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, color: pink, size: 25),
+              Icon(icon, color: cyan, size: 25),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -995,7 +995,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         return ListTile(
                           leading: Icon(
                             entry['isSaved'] == true ? Icons.bookmark : Icons.chat_bubble_outline,
-                            color: pink),
+                            color: cyan),
                           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
                           subtitle: Text('$date • ${entry['messageCount'] ?? 0} messages',
                             maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -1569,7 +1569,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   )
                 : !historyLoaded
-                    ? const Center(child: CircularProgressIndicator(color: pink))
+                    ? const Center(child: CircularProgressIndicator(color: cyan))
                     : ListView.builder(
                     controller: scrollController,
                     padding: const EdgeInsets.all(16),
@@ -1586,7 +1586,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 height: 17,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: pink,
+                                  color: cyan,
                                 ),
                               ),
                               SizedBox(width: 10),
@@ -1615,7 +1615,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             color: isUser
                                 ? const Color(0xFF6344A5)
                                 : card,
-                            border: isSelected ? Border.all(color: pink, width: 2) : null,
+                            border: isSelected ? Border.all(color: cyan, width: 2) : null,
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(19),
                               topRight: const Radius.circular(19),
@@ -1637,7 +1637,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 Checkbox(
                                   value: isSelected,
                                   onChanged: (_) => toggleMessageSelection(index),
-                                  activeColor: pink,
+                                  activeColor: cyan,
                                 ),
                               IconButton(
                                 visualDensity: VisualDensity.compact,
@@ -1668,7 +1668,7 @@ class _ChatScreenState extends State<ChatScreen> {
               color: const Color(0xFF191B32),
               child: Row(
                 children: [
-                  const Icon(Icons.pending_actions, color: pink, size: 19),
+                  const Icon(Icons.pending_actions, color: cyan, size: 19),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1720,7 +1720,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   Container(
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(colors: [purple, pink]),
+                      gradient: LinearGradient(colors: [purple, cyan]),
                     ),
                     child: IconButton(
                       onPressed: (!historyLoaded || sendSaving || restoreFailed) ? null : send,
