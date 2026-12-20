@@ -75,21 +75,11 @@ void main() {
         metric.diagnosticLine(),
         matches(
           RegExp(
-            r'^AJ_AI_METRIC request_ms=\\d+ status=200 outcome=success
-      final metric = ChatRequestMetric();
-      final first = metric.diagnosticLine();
-      final second = metric.diagnosticLine();
-
-      expect(second, first);
-    });
-  });
-}
-,
+            r'^AJ_AI_METRIC request_ms=\d+ status=200 outcome=success$',
           ),
         ),
       );
     });
-
     test('finishing is idempotent', () {
       final metric = ChatRequestMetric();
       final first = metric.diagnosticLine();
