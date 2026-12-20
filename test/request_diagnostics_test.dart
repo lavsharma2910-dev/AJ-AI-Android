@@ -65,6 +65,31 @@ void main() {
       );
     });
 
+    test('a completed success cannot be downgraded by a late failure', () {
+      final metric = ChatRequestMetric();
+      metric.responseReceived(200);
+      metric.markSuccess();
+      metric.markFailure();
+
+      expect(
+        metric.diagnosticLine(),
+        matches(
+          RegExp(
+            r'^AJ_AI_METRIC request_ms=\\d+ status=200 outcome=success
+      final metric = ChatRequestMetric();
+      final first = metric.diagnosticLine();
+      final second = metric.diagnosticLine();
+
+      expect(second, first);
+    });
+  });
+}
+,
+          ),
+        ),
+      );
+    });
+
     test('finishing is idempotent', () {
       final metric = ChatRequestMetric();
       final first = metric.diagnosticLine();
