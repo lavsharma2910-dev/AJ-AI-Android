@@ -47,6 +47,106 @@ class AJAIApp extends StatelessWidget {
   }
 }
 
+class HolographicInfinityCore extends StatefulWidget {
+  const HolographicInfinityCore({super.key});
+
+  @override
+  State<HolographicInfinityCore> createState() => _HolographicInfinityCoreState();
+}
+
+class _HolographicInfinityCoreState extends State<HolographicInfinityCore>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..repeat(reverse: true);
+
+  late final Animation<double> _scale = Tween<double>(
+    begin: 0.96,
+    end: 1.04,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 155,
+      width: 155,
+      child: AnimatedBuilder(
+        animation: _scale,
+        builder: (context, child) => Transform.scale(
+          scale: _scale.value,
+          child: child,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              colors: [cyan, purple, Color(0xFF5948C9)],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: cyan.withOpacity(0.30),
+                blurRadius: 35,
+                spreadRadius: 4,
+              ),
+            ],
+          ),
+          child: Container(
+            margin: const EdgeInsets.all(5),
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color(0xFF211B42),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 92,
+                  height: 92,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Color(0xFF9CD8FF).withOpacity(0.8),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0xFF36B9FF).withOpacity(0.28),
+                        blurRadius: 22,
+                        spreadRadius: 5,
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.all_inclusive_rounded,
+                  size: 76,
+                  color: Color(0xFFE6F5FF),
+                ),
+                const Positioned(
+                  top: 24,
+                  right: 24,
+                  child: Icon(
+                    Icons.auto_awesome,
+                    size: 17,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -236,48 +336,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 22),
 
-                Container(
-                  height: 155,
-                  width: 155,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF42C8FF), purple, Color(0xFF5948C9)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: cyan.withOpacity(0.3),
-                        blurRadius: 35,
-                        spreadRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: Container(
-                    margin: const EdgeInsets.all(5),
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xFF211B42),
-                    ),
-                    child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 92,
-                        height: 92,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFF9CD8FF).withOpacity(0.8), width: 1.5),
-                          boxShadow: [
-                            BoxShadow(color: const Color(0xFF36B9FF).withOpacity(0.28), blurRadius: 22, spreadRadius: 5),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.all_inclusive_rounded, size: 76, color: Color(0xFFE6F5FF)),
-                      const Positioned(top: 24, right: 24, child: Icon(Icons.auto_awesome, size: 17, color: Colors.white)),
-                    ],
-                  ),
-                  ),
-                ),
+                const HolographicInfinityCore(),
 
                 const SizedBox(height: 17),
                 const Text(
