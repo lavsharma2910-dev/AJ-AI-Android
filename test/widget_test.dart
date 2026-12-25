@@ -27,7 +27,7 @@ void main() {
     await tester.pumpWidget(const AJAIApp());
 
     await tester.tap(find.text('AI Hub'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     // The persistent bottom navigation also labels this tab "AI Hub".
     // Select the page heading specifically to avoid a duplicate-text match.
