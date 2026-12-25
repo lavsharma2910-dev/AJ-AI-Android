@@ -36,7 +36,7 @@ void main() {
         findsOneWidget);
 
     await tester.tap(find.text('Back to Home'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('नमस्ते! मैं AJ हूँ 💜'), findsOneWidget);
   });
