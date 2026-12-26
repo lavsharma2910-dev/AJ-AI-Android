@@ -22,6 +22,21 @@ void main() {
     expect(find.text('Voice Chat'), findsOneWidget);
   });
 
+  testWidgets('infinity core animates and disposes its ticker safely',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: HolographicInfinityCore())),
+    );
+
+    expect(find.byType(HolographicInfinityCore), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('AI Hub navigation explains that the section is pending',
       (WidgetTester tester) async {
     await tester.pumpWidget(const AJAIApp());
