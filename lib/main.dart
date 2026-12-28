@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:aj_ai/pending_chat_message.dart';
 import 'package:aj_ai/chat_context.dart';
 import 'package:aj_ai/request_diagnostics.dart';
+import 'package:aj_ai/holographic_rings.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -124,6 +125,7 @@ class _HolographicInfinityCoreState extends State<HolographicInfinityCore>
                     ],
                   ),
                 ),
+                const HolographicRings(size: 155),
                 const Icon(
                   Icons.all_inclusive_rounded,
                   size: 76,
