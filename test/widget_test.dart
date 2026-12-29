@@ -20,6 +20,14 @@ void main() {
     expect(find.text('आज आप क्या करना चाहेंगे?'), findsOneWidget);
     expect(find.byIcon(Icons.all_inclusive_rounded), findsOneWidget);
     expect(find.byType(HolographicRings), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label == 'AJ AI holographic infinity core',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('AI Chat'), findsOneWidget);
     expect(find.text('Voice Chat'), findsOneWidget);
   });
