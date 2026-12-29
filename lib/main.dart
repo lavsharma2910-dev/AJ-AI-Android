@@ -75,10 +75,13 @@ class _HolographicInfinityCoreState extends State<HolographicInfinityCore>
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 155,
-      width: 155,
-      child: AnimatedBuilder(
+    return Semantics(
+      label: 'AJ AI holographic infinity core',
+      image: true,
+      child: SizedBox(
+        height: 155,
+        width: 155,
+        child: AnimatedBuilder(
         animation: _scale,
         builder: (context, child) => Transform.scale(
           scale: _scale.value,
@@ -143,6 +146,7 @@ class _HolographicInfinityCoreState extends State<HolographicInfinityCore>
               ],
             ),
           ),
+        ),
         ),
       ),
     );
