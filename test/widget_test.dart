@@ -95,4 +95,22 @@ void main() {
     expect(find.text('Voice Chat अभी निर्माण के चरण में है।'),
         findsOneWidget);
   });
+  testWidgets('home remains usable on a compact phone viewport',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AJAIApp());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('AJ AI Companion'), findsOneWidget);
+    final chatCard = find.text('AI Chat');
+    await tester.ensureVisible(chatCard);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(chatCard, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
