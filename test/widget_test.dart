@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:aj_ai/main.dart';
 import 'package:aj_ai/holographic_rings.dart';
 
@@ -95,6 +96,7 @@ void main() {
     expect(find.text('Voice Chat अभी निर्माण के चरण में है।'),
         findsOneWidget);
   });
+
   testWidgets('home remains usable on a compact phone viewport',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(320, 640);
@@ -111,6 +113,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(chatCard, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AI Chat home card opens the chat composer',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const AJAIApp());
+
+    final chatCard = find.text('AI Chat');
+    await tester.ensureVisible(chatCard);
+    await tester.tap(chatCard);
+    await tester.pump();
+
+    expect(find.text('AI Assistant • Online'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
