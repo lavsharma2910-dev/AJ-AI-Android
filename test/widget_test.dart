@@ -124,7 +124,7 @@ void main() {
     final chatCard = find.text('AI Chat');
     await tester.ensureVisible(chatCard);
     await tester.tap(chatCard);
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('AI Assistant • Online'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
